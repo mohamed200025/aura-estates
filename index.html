@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>AURA ESTATES — Exceptional Living</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #C9A96E;
+    --gold-light: #E8D5B0;
+    --gold-dark: #8B6914;
+    --cream: #F5F0E8;
+    --charcoal: #1A1A1A;
+    --deep: #0D0D0D;
+    --glass-bg: rgba(255,255,255,0.06);
+    --glass-border: rgba(201,169,110,0.25);
+    --glass-blur: blur(20px);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep);
+    color: var(--cream);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+  a, button, select, .prop-card, .loc-card, .journal-card, .service-card { cursor: pointer; }
+
+  /* Custom cursor */
+  #cursor {
+    position: fixed; top: 0; left: 0;
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, width 0.3s, height 0.3s, background 0.3s;
+    transform: translate(-50%, -50%);
+  }
+  #cursor-ring {
+    position: fixed; top: 0; left: 0;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(201,169,110,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.3s;
+    transform: translate(-50%, -50%);
+  }
+  body:has(a:hover) #cursor, body:has(button:hover) #cursor {
+    transform: translate(-50%, -50%) scale(2.5);
+    background: transparent;
+    border: 1px solid var(--gold);
+  }
+
+  /* Background ambient */
+  .ambient {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(201,169,110,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 85% 80%, rgba(201,169,110,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 50% 50%, rgba(201,169,110,0.03) 0%, transparent 70%);
+    animation: ambientShift 12s ease-in-out infinite alternate;
+  }
+  @keyframes ambientShift {
+    0% { opacity: 1; }
+    100% { opacity: 0.6; filter: hue-rotate(15deg); }
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 28px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(13,13,13,0.4);
+    backdrop-filter: var(--glass-blur);
+    border-bottom: 1px solid var(--glass-border);
+    animation: navSlide 1s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  @keyframes navSlide {
+    from { transform: translateY(-100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: opacity 0.3s;
+  }
+  .logo:hover { opacity: 0.85; }
+  .logo span { font-style: italic; color: var(--cream); }
+  .nav-links { display: flex; gap: 48px; list-style: none; }
+  .nav-links a {
+    color: rgba(245,240,232,0.65);
+    text-decoration: none;
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0; right: 0; height: 1px;
+    background: var(--gold);
+    transform: scaleX(0); transform-origin: right;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
+  .nav-cta {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 10px 28px;
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: background 0.35s, color 0.35s;
+  }
+  .nav-cta:hover { background: var(--gold); color: var(--deep); }
+
+  /* HERO */
+  .hero {
+    position: relative; height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 0 10vw;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      linear-gradient(135deg, rgba(13,13,13,0.85) 0%, rgba(13,13,13,0.4) 50%, rgba(13,13,13,0.9) 100%),
+      url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1800&q=80') center/cover no-repeat;
+    transform-origin: center;
+    animation: heroScale 20s ease-in-out infinite alternate;
+  }
+  @keyframes heroScale {
+    from { transform: scale(1); }
+    to { transform: scale(1.04); }
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 680px; }
+  .hero-eyebrow {
+    font-size: 0.68rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 28px;
+    animation: fadeUp 1.2s 0.3s cubic-bezier(0.16,1,0.3,1) both;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: block; width: 40px; height: 1px; background: var(--gold);
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 7vw, 6.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    margin-bottom: 32px;
+    animation: fadeUp 1.2s 0.5s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  .hero-title em { font-style: italic; color: var(--gold); }
+  .hero-subtitle {
+    font-size: 0.9rem; color: rgba(245,240,232,0.6);
+    line-height: 1.8; margin-bottom: 52px; max-width: 420px;
+    letter-spacing: 0.04em;
+    animation: fadeUp 1.2s 0.7s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  .hero-actions {
+    display: flex; gap: 20px; align-items: center;
+    animation: fadeUp 1.2s 0.9s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--deep);
+    border: none; padding: 16px 44px;
+    font-family: 'Jost', sans-serif; font-weight: 400;
+    font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: none;
+    position: relative; overflow: hidden;
+    transition: transform 0.3s;
+  }
+  .btn-primary::after {
+    content: ''; position: absolute; inset: 0;
+    background: rgba(255,255,255,0.15);
+    transform: translateX(-100%);
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .btn-primary:hover::after { transform: translateX(0); }
+  .btn-ghost {
+    background: transparent; border: none;
+    color: var(--cream); padding: 16px 0;
+    font-family: 'Jost', sans-serif; font-weight: 300;
+    font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: none; display: flex; align-items: center; gap: 12px;
+    transition: color 0.3s, gap 0.3s;
+  }
+  .btn-ghost:hover { color: var(--gold); gap: 20px; }
+  .btn-ghost span { font-size: 1.1em; }
+
+  /* Scroll indicator */
+  .scroll-indicator {
+    position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    animation: fadeUp 1.2s 1.2s cubic-bezier(0.16,1,0.3,1) both;
+    z-index: 2;
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+  .scroll-text {
+    font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: rgba(201,169,110,0.6);
+  }
+
+  /* Hero stats glass strip */
+  .hero-stats {
+    position: absolute; bottom: 0; right: 0; z-index: 2;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-bottom: none; border-right: none;
+    padding: 36px 48px;
+    display: flex; gap: 52px;
+    animation: fadeLeft 1.2s 1s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem; font-weight: 300; color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: rgba(245,240,232,0.45); margin-top: 6px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeLeft {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* SECTION GENERAL */
+  section { position: relative; z-index: 1; }
+  .section-label {
+    font-size: 0.64rem; letter-spacing: 0.45em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .section-label::before {
+    content: ''; width: 30px; height: 1px; background: var(--gold);
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 4vw, 3.8rem);
+    font-weight: 300; line-height: 1.12;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+
+  /* FEATURED PROPERTIES */
+  .properties { padding: 120px 60px; }
+  .properties-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 72px;
+  }
+  .properties-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 2px;
+  }
+
+  .prop-card {
+    position: relative; overflow: hidden;
+    background: #111;
+    cursor: none;
+  }
+  .prop-card:first-child {
+    grid-column: 1 / 2; grid-row: 1 / 3;
+  }
+  .prop-card:first-child .prop-img { height: 100%; min-height: 700px; }
+  .prop-img {
+    width: 100%; height: 380px; object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.16,1,0.3,1);
+    display: block;
+  }
+  .prop-card:hover .prop-img { transform: scale(1.05); }
+
+  .prop-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(to top, rgba(13,13,13,0.98) 0%, rgba(13,13,13,0.6) 60%, transparent 100%);
+    padding: 40px 36px 36px;
+    transform: translateY(8px);
+    transition: transform 0.5s cubic-bezier(0.16,1,0.3,1);
+  }
+  .prop-card:hover .prop-overlay { transform: translateY(0); }
+
+  .prop-tag {
+    display: inline-block;
+    background: var(--glass-bg); backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    color: var(--gold); font-size: 0.6rem;
+    letter-spacing: 0.3em; text-transform: uppercase;
+    padding: 5px 14px; margin-bottom: 16px;
+  }
+  .prop-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem; font-weight: 300;
+    line-height: 1.2; margin-bottom: 8px;
+  }
+  .prop-card:first-child .prop-name { font-size: 2.2rem; }
+  .prop-location {
+    font-size: 0.7rem; color: rgba(245,240,232,0.5);
+    letter-spacing: 0.15em; margin-bottom: 20px;
+  }
+  .prop-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 18px; border-top: 1px solid rgba(201,169,110,0.2);
+  }
+  .prop-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 300; color: var(--gold);
+  }
+  .prop-meta {
+    display: flex; gap: 20px;
+    font-size: 0.65rem; color: rgba(245,240,232,0.45); letter-spacing: 0.1em;
+  }
+
+  /* VIEW MORE */
+  .view-more {
+    display: flex; align-items: center; gap: 10px;
+    background: none; border: none;
+    color: var(--gold); font-family: 'Jost', sans-serif;
+    font-weight: 300; font-size: 0.72rem; letter-spacing: 0.2em;
+    text-transform: uppercase; cursor: none;
+    transition: gap 0.3s;
+  }
+  .view-more:hover { gap: 18px; }
+  .view-more .arrow {
+    width: 36px; height: 1px; background: var(--gold);
+    position: relative; transition: width 0.3s;
+  }
+  .view-more:hover .arrow { width: 54px; }
+  .view-more .arrow::after {
+    content: ''; position: absolute;
+    right: 0; top: 50%; transform: translateY(-50%) rotate(45deg);
+    width: 7px; height: 7px;
+    border-top: 1px solid var(--gold); border-right: 1px solid var(--gold);
+  }
+
+  /* WHY AURA */
+  .why {
+    padding: 140px 60px;
+    background: linear-gradient(180deg, var(--deep) 0%, rgba(20,18,14,1) 50%, var(--deep) 100%);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: center;
+  }
+  .why-visual {
+    position: relative; height: 600px;
+  }
+  .why-img-main {
+    position: absolute; top: 0; left: 0; right: 60px; bottom: 60px;
+    object-fit: cover; width: calc(100% - 60px); height: calc(100% - 60px);
+  }
+  .why-img-accent {
+    position: absolute; bottom: 0; right: 0;
+    width: 55%; height: 45%; object-fit: cover;
+    border: 4px solid var(--deep);
+  }
+  .why-glass-badge {
+    position: absolute; top: 40px; right: 20px;
+    background: var(--glass-bg); backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    padding: 24px 28px; text-align: center;
+  }
+  .badge-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.8rem; color: var(--gold); font-weight: 300;
+    line-height: 1;
+  }
+  .badge-text {
+    font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(245,240,232,0.5); margin-top: 6px; max-width: 90px;
+  }
+  .why-content { padding-right: 20px; }
+  .why-features { margin-top: 56px; display: flex; flex-direction: column; gap: 32px; }
+  .feature-item {
+    display: grid; grid-template-columns: 48px 1fr; gap: 24px; align-items: start;
+  }
+  .feature-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; color: rgba(201,169,110,0.3); font-weight: 300; line-height: 1;
+    padding-top: 4px;
+  }
+  .feature-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem; font-weight: 400; margin-bottom: 8px;
+  }
+  .feature-desc {
+    font-size: 0.8rem; color: rgba(245,240,232,0.5);
+    line-height: 1.8; letter-spacing: 0.03em;
+  }
+
+  /* TESTIMONIALS */
+  .testimonials {
+    padding: 120px 60px;
+    overflow: hidden;
+  }
+  .testimonials-header { text-align: center; margin-bottom: 80px; }
+  .testimonials-track {
+    display: flex; gap: 32px;
+    animation: scroll 40s linear infinite;
+    width: max-content;
+  }
+  .testimonials-track:hover { animation-play-state: paused; }
+  @keyframes scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .testi-card {
+    flex-shrink: 0; width: 440px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    padding: 44px;
+    position: relative;
+  }
+  .testi-card::before {
+    content: '"';
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 7rem; color: rgba(201,169,110,0.12); font-style: italic;
+    position: absolute; top: 10px; left: 30px; line-height: 1;
+  }
+  .testi-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; font-style: italic;
+    line-height: 1.7; color: rgba(245,240,232,0.85);
+    margin-bottom: 32px; position: relative; z-index: 1;
+  }
+  .testi-author { display: flex; align-items: center; gap: 16px; }
+  .testi-avatar {
+    width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+    border: 1px solid var(--glass-border);
+  }
+  .testi-name {
+    font-size: 0.8rem; letter-spacing: 0.1em; margin-bottom: 3px;
+  }
+  .testi-role { font-size: 0.65rem; color: rgba(201,169,110,0.6); letter-spacing: 0.15em; }
+
+  /* SEARCH PANEL */
+  .search-section {
+    padding: 100px 60px;
+    background: radial-gradient(ellipse 100% 80% at 50% 100%, rgba(201,169,110,0.06) 0%, transparent 70%);
+  }
+  .search-panel {
+    background: rgba(26, 26, 26, 0.92);
+    border: 1px solid var(--glass-border);
+    padding: 60px 64px;
+    max-width: 1000px; margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .search-panel-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; font-weight: 300; text-align: center; margin-bottom: 48px;
+  }
+  .search-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 16px; align-items: end;
+  }
+  .field-group label {
+    display: block; font-size: 0.62rem; letter-spacing: 0.25em;
+    text-transform: uppercase; color: rgba(201,169,110,0.7); margin-bottom: 10px;
+  }
+  .field-group {
+    position: relative;
+  }
+  .field-group select, .field-group input {
+    width: 100%; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(201,169,110,0.2); color: var(--cream);
+    padding: 14px 36px 14px 18px; font-family: 'Jost', sans-serif;
+    font-size: 0.82rem; font-weight: 300; letter-spacing: 0.05em;
+    appearance: none; outline: none; cursor: pointer;
+    color-scheme: dark;
+    transition: border-color 0.3s;
+  }
+  .field-group select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23C9A96E' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+  .field-group select option {
+    background-color: var(--charcoal);
+    color: var(--cream);
+  }
+  .field-group select:focus, .field-group input:focus {
+    border-color: var(--gold);
+  }
+  .search-btn {
+    background: var(--gold); color: var(--deep);
+    border: none; padding: 14px 36px;
+    font-family: 'Jost', sans-serif; font-weight: 400;
+    font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: none; white-space: nowrap;
+    transition: background 0.3s;
+  }
+  .search-btn:hover { background: var(--gold-light); }
+
+  /* LOCATIONS */
+  .locations { padding: 100px 60px 140px; }
+  .locations-header { margin-bottom: 72px; }
+  .locations-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;
+  }
+  .loc-card {
+    position: relative; overflow: hidden; aspect-ratio: 3/4; cursor: none;
+  }
+  .loc-img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.7s cubic-bezier(0.16,1,0.3,1), filter 0.5s;
+    filter: brightness(0.6) saturate(0.7);
+  }
+  .loc-card:hover .loc-img { transform: scale(1.07); filter: brightness(0.7) saturate(0.9); }
+  .loc-info {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 32px 28px;
+    background: linear-gradient(to top, rgba(13,13,13,0.85) 0%, transparent 60%);
+  }
+  .loc-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 300; margin-bottom: 6px;
+  }
+  .loc-count { font-size: 0.65rem; color: rgba(201,169,110,0.7); letter-spacing: 0.2em; }
+  .loc-line {
+    width: 0; height: 1px; background: var(--gold); margin-bottom: 14px;
+    transition: width 0.5s cubic-bezier(0.16,1,0.3,1);
+  }
+  .loc-card:hover .loc-line { width: 40px; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--glass-border);
+    padding: 60px 60px 40px;
+    background: rgba(8,8,8,0.6);
+    backdrop-filter: blur(10px);
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 60px; margin-bottom: 60px;
+  }
+  .footer-brand .logo { margin-bottom: 20px; display: block; }
+  .footer-desc {
+    font-size: 0.78rem; color: rgba(245,240,232,0.4);
+    line-height: 1.9; max-width: 280px;
+  }
+  .footer-col h4 {
+    font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 24px;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-col ul li a {
+    color: rgba(245,240,232,0.45); text-decoration: none;
+    font-size: 0.78rem; transition: color 0.3s;
+  }
+  .footer-col ul li a:hover { color: var(--gold); }
+  .footer-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 32px; border-top: 1px solid rgba(201,169,110,0.1);
+    font-size: 0.65rem; color: rgba(245,240,232,0.25); letter-spacing: 0.1em;
+  }
+
+  /* REVEAL ANIMATIONS */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.15s; }
+  .reveal-delay-2 { transition-delay: 0.3s; }
+  .reveal-delay-3 { transition-delay: 0.45s; }
+
+  /* SCROLL TARGETS */
+  [id] { scroll-margin-top: 100px; }
+
+  /* HOVER ENHANCEMENTS */
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(201,169,110,0.25); }
+  .btn-ghost:hover { transform: translateX(4px); }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(201,169,110,0.2); }
+  .search-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(201,169,110,0.3); }
+  .prop-card { transition: box-shadow 0.4s, transform 0.4s cubic-bezier(0.16,1,0.3,1); }
+  .prop-card:hover { box-shadow: 0 20px 60px rgba(0,0,0,0.5); transform: translateY(-4px); }
+  .loc-card { transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), box-shadow 0.4s; }
+  .loc-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,0.4); }
+  .service-card, .journal-card { transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), border-color 0.3s, box-shadow 0.4s; }
+  .service-card:hover, .journal-card:hover { transform: translateY(-6px); border-color: rgba(201,169,110,0.5); box-shadow: 0 16px 40px rgba(0,0,0,0.35); }
+  .view-more:hover { transform: translateX(4px); }
+  .prop-details-btn {
+    margin-top: 16px; background: transparent; border: 1px solid rgba(201,169,110,0.4);
+    color: var(--gold); padding: 10px 22px; font-family: 'Jost', sans-serif;
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: pointer; transition: background 0.3s, border-color 0.3s, transform 0.3s;
+  }
+  .prop-details-btn:hover { background: rgba(201,169,110,0.12); border-color: var(--gold); transform: translateY(-2px); }
+
+  /* SEARCH RESULTS */
+  .search-results {
+    max-width: 1000px; margin: 48px auto 0; display: none;
+  }
+  .search-results.active { display: block; }
+  .search-results-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 32px; padding-bottom: 20px;
+    border-bottom: 1px solid rgba(201,169,110,0.15);
+  }
+  .search-results-title {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 300;
+  }
+  .search-results-count { font-size: 0.72rem; color: rgba(245,240,232,0.5); letter-spacing: 0.15em; }
+  .search-results-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+  }
+  .search-results-empty {
+    text-align: center; padding: 60px 20px;
+    color: rgba(245,240,232,0.45); font-size: 0.9rem; letter-spacing: 0.05em;
+  }
+
+  /* SERVICES */
+  .services { padding: 120px 60px; }
+  .services-header { margin-bottom: 72px; }
+  .services-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;
+  }
+  .service-card {
+    background: var(--glass-bg); border: 1px solid var(--glass-border);
+    padding: 44px 32px; cursor: pointer;
+  }
+  .service-icon {
+    font-family: 'Cormorant Garamond', serif; font-size: 2.4rem;
+    color: rgba(201,169,110,0.35); margin-bottom: 24px; line-height: 1;
+  }
+  .service-title {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.25rem;
+    margin-bottom: 14px; font-weight: 400;
+  }
+  .service-desc {
+    font-size: 0.78rem; color: rgba(245,240,232,0.45); line-height: 1.8;
+  }
+
+  /* JOURNAL */
+  .journal { padding: 120px 60px; background: linear-gradient(180deg, var(--deep) 0%, rgba(20,18,14,0.5) 100%); }
+  .journal-header { margin-bottom: 72px; }
+  .journal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .journal-card {
+    background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border);
+    overflow: hidden; cursor: pointer;
+  }
+  .journal-img {
+    width: 100%; height: 220px; object-fit: cover; display: block;
+    transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
+    background: rgba(255,255,255,0.03);
+  }
+  .journal-card:hover .journal-img { transform: scale(1.06); }
+  .journal-body { padding: 28px 28px 32px; }
+  .journal-date { font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+  .journal-title {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.35rem;
+    font-weight: 400; margin-bottom: 12px; line-height: 1.3;
+  }
+  .journal-excerpt { font-size: 0.78rem; color: rgba(245,240,232,0.45); line-height: 1.8; margin-bottom: 20px; }
+  .journal-read {
+    background: none; border: none; color: var(--gold);
+    font-family: 'Jost', sans-serif; font-size: 0.65rem;
+    letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer;
+    transition: gap 0.3s, color 0.3s; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .journal-read:hover { color: var(--gold-light); gap: 14px; }
+
+  /* MODALS */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 10000;
+    background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px; opacity: 0; visibility: hidden;
+    transition: opacity 0.35s, visibility 0.35s;
+  }
+  .modal-overlay.open { opacity: 1; visibility: visible; }
+  .modal {
+    background: var(--charcoal); border: 1px solid var(--glass-border);
+    max-width: 720px; width: 100%; max-height: 90vh; overflow-y: auto;
+    position: relative; transform: translateY(24px) scale(0.97);
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+  .modal-wide { max-width: 960px; }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px; z-index: 2;
+    background: rgba(0,0,0,0.5); border: 1px solid var(--glass-border);
+    color: var(--cream); width: 40px; height: 40px; font-size: 1.4rem;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background 0.3s, color 0.3s;
+  }
+  .modal-close:hover { background: var(--gold); color: var(--deep); }
+  .modal-header { padding: 40px 40px 0; }
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif; font-size: 2rem;
+    font-weight: 300; margin-bottom: 8px; padding-right: 40px;
+  }
+  .modal-subtitle { font-size: 0.72rem; color: rgba(201,169,110,0.7); letter-spacing: 0.2em; text-transform: uppercase; }
+  .modal-body { padding: 28px 40px 40px; }
+  .modal-img { width: 100%; height: 320px; object-fit: cover; display: block; }
+  .modal-video-wrap { position: relative; padding-bottom: 56.25%; height: 0; background: #000; overflow: hidden; }
+  .modal-video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .film-slideshow { position: absolute; inset: 0; }
+  .film-slide {
+    position: absolute; inset: 0; opacity: 0;
+    transition: opacity 1.2s cubic-bezier(0.16,1,0.3,1);
+    pointer-events: none;
+  }
+  .film-slide.active { opacity: 1; pointer-events: auto; }
+  .film-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .film-slide-caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 28px 24px; background: linear-gradient(to top, rgba(13,13,13,0.95) 0%, transparent 100%);
+  }
+  .film-slide-caption span {
+    font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold);
+  }
+  .film-slide-caption p {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 300;
+    margin-top: 6px; color: var(--cream);
+  }
+  .film-slideshow-dots {
+    position: absolute; bottom: 14px; right: 20px; display: flex; gap: 8px; z-index: 2;
+  }
+  .film-slideshow-dots button {
+    width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--gold);
+    background: transparent; cursor: pointer; padding: 0; transition: background 0.3s;
+  }
+  .film-slideshow-dots button.active { background: var(--gold); }
+  .film-fallback-note {
+    font-size: 0.72rem; color: rgba(201,169,110,0.65); letter-spacing: 0.1em;
+    margin-top: 12px; text-align: center;
+  }
+  .modal-text { font-size: 0.88rem; color: rgba(245,240,232,0.65); line-height: 1.9; margin-bottom: 20px; }
+  .modal-meta { display: flex; gap: 24px; flex-wrap: wrap; margin: 20px 0; }
+  .modal-meta span { font-size: 0.72rem; color: rgba(201,169,110,0.8); letter-spacing: 0.1em; }
+  .modal-price { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; color: var(--gold); margin-top: 16px; }
+  .modal-form { display: flex; flex-direction: column; gap: 20px; }
+  .modal-form label { font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(201,169,110,0.7); margin-bottom: 6px; display: block; }
+  .modal-form input, .modal-form textarea {
+    width: 100%; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(201,169,110,0.2); color: var(--cream);
+    padding: 14px 18px; font-family: 'Jost', sans-serif; font-size: 0.82rem;
+    outline: none; transition: border-color 0.3s;
+  }
+  .modal-form input:focus, .modal-form textarea:focus { border-color: var(--gold); }
+  .modal-form textarea { min-height: 120px; resize: vertical; }
+  .modal-submit {
+    background: var(--gold); color: var(--deep); border: none;
+    padding: 16px 36px; font-family: 'Jost', sans-serif; font-weight: 400;
+    font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: pointer; transition: background 0.3s, transform 0.3s; align-self: flex-start;
+  }
+  .modal-submit:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .modal-success {
+    text-align: center; padding: 40px 20px;
+  }
+  .modal-success-icon {
+    width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px; font-size: 1.5rem; color: var(--gold);
+  }
+  .modal-success h3 {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.8rem;
+    font-weight: 300; margin-bottom: 12px;
+  }
+  .modal-success p { font-size: 0.85rem; color: rgba(245,240,232,0.55); line-height: 1.8; }
+
+  /* MOBILE MENU */
+  .nav-toggle {
+    display: none; background: none; border: none;
+    width: 32px; height: 24px; cursor: pointer; position: relative; z-index: 110;
+    flex-shrink: 0;
+  }
+  .nav-toggle span {
+    display: block; width: 100%; height: 1px; background: var(--gold);
+    position: absolute; left: 0; transition: transform 0.35s, opacity 0.35s, top 0.35s;
+  }
+  .nav-toggle span:nth-child(1) { top: 0; }
+  .nav-toggle span:nth-child(2) { top: 50%; transform: translateY(-50%); }
+  .nav-toggle span:nth-child(3) { bottom: 0; }
+  .nav-toggle.active span:nth-child(1) { top: 50%; transform: translateY(-50%) rotate(45deg); }
+  .nav-toggle.active span:nth-child(2) { opacity: 0; }
+  .nav-toggle.active span:nth-child(3) { bottom: 50%; transform: translateY(50%) rotate(-45deg); }
+  .mobile-menu {
+    position: fixed; inset: 0; z-index: 99;
+    background: rgba(13,13,13,0.97); backdrop-filter: blur(20px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px;
+    opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0.4s;
+  }
+  .mobile-menu.open { opacity: 1; visibility: visible; }
+  .mobile-menu a {
+    color: var(--cream); text-decoration: none;
+    font-size: 1rem; letter-spacing: 0.3em; text-transform: uppercase;
+    transition: color 0.3s, transform 0.3s;
+  }
+  .mobile-menu a:hover { color: var(--gold); transform: translateX(6px); }
+  .mobile-menu .nav-cta { margin-top: 20px; }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .nav-toggle { display: block; }
+    .nav > .nav-cta { display: none; }
+    .search-results-grid { grid-template-columns: 1fr; }
+    .services-grid { grid-template-columns: 1fr 1fr; }
+    .journal-grid { grid-template-columns: 1fr; }
+    .services { padding: 80px 24px; }
+    .journal { padding: 80px 24px; }
+    .hero { padding: 0 24px; }
+    .hero-stats { display: none; }
+    .properties { padding: 80px 24px; }
+    .properties-header { flex-direction: column; align-items: flex-start; gap: 24px; }
+    .properties-grid { grid-template-columns: 1fr; }
+    .prop-card:first-child { grid-column: 1; grid-row: auto; }
+    .prop-card:first-child .prop-img { min-height: 380px; }
+    .why { grid-template-columns: 1fr; padding: 80px 24px; gap: 60px; }
+    .why-visual { height: 400px; }
+    .testimonials { padding: 80px 0; }
+    .search-section { padding: 80px 24px; }
+    .search-grid { grid-template-columns: 1fr 1fr; }
+    .locations { padding: 80px 24px 100px; }
+    .locations-grid { grid-template-columns: 1fr 1fr; }
+    footer { padding: 60px 24px 40px; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div class="ambient"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo" data-scroll-top>AURA <span>Estates</span></a>
+  <ul class="nav-links">
+    <li><a href="#properties">Properties</a></li>
+    <li><a href="#locations">Locations</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#journal">Journal</a></li>
+  </ul>
+  <button class="nav-cta" id="book-consultation-btn">Book Consultation</button>
+  <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <a href="#properties">Properties</a>
+  <a href="#locations">Locations</a>
+  <a href="#services">Services</a>
+  <a href="#about">About</a>
+  <a href="#journal">Journal</a>
+  <button class="nav-cta" id="mobile-consultation-btn">Book Consultation</button>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Exceptional Properties Worldwide</div>
+    <h1 class="hero-title">Where Luxury<br>Meets <em>Timeless</em><br>Architecture</h1>
+    <p class="hero-subtitle">Discover an unparalleled collection of the world's most distinguished residences, curated for those who accept nothing less than extraordinary.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" id="explore-btn">Explore Collection</button>
+      <button class="btn-ghost" id="watch-film-btn">Watch Film <span>→</span></button>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">Scroll</span>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">2,400+</div>
+      <div class="stat-label">Exclusive Listings</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">48</div>
+      <div class="stat-label">Global Markets</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">$12B</div>
+      <div class="stat-label">Transactions Closed</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROPERTIES -->
+<section class="properties" id="properties">
+  <div class="properties-header reveal">
+    <div>
+      <div class="section-label">Featured Residences</div>
+      <h2 class="section-title">Curated <em>Masterpieces</em></h2>
+    </div>
+    <button class="view-more" id="view-all-btn">View All Properties <span class="arrow"></span></button>
+  </div>
+  <div class="properties-grid" id="properties-grid"></div>
+</section>
+
+<!-- WHY AURA / ABOUT -->
+<section class="why" id="about">
+  <div class="why-visual reveal">
+    <img class="why-img-main" src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80" alt="Luxury interior">
+    <img class="why-img-accent" src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&q=80" alt="Architecture">
+    <div class="why-glass-badge">
+      <div class="badge-num">18</div>
+      <div class="badge-text">Years of Excellence</div>
+    </div>
+  </div>
+  <div class="why-content">
+    <div class="section-label reveal">Our Philosophy</div>
+    <h2 class="section-title reveal reveal-delay-1">Beyond <em>Property</em><br>Into Legacy</h2>
+    <div class="why-features">
+      <div class="feature-item reveal reveal-delay-1">
+        <div class="feature-num">01</div>
+        <div>
+          <div class="feature-title">Bespoke Advisory</div>
+          <p class="feature-desc">Our advisors provide deeply personalized guidance tailored to your vision, lifestyle, and investment philosophy — never a template approach.</p>
+        </div>
+      </div>
+      <div class="feature-item reveal reveal-delay-2">
+        <div class="feature-num">02</div>
+        <div>
+          <div class="feature-title">Discreet Representation</div>
+          <p class="feature-desc">We safeguard your privacy at every stage, with access to off-market opportunities unseen by the public market through our private network.</p>
+        </div>
+      </div>
+      <div class="feature-item reveal reveal-delay-3">
+        <div class="feature-num">03</div>
+        <div>
+          <div class="feature-title">White Glove Service</div>
+          <p class="feature-desc">From legal coordination to interior curation and post-purchase concierge, we manage every facet with the precision you deserve.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<section class="search-section" id="search">
+  <div class="search-panel reveal">
+    <div class="search-panel-title">Find Your <em style="font-style:italic;color:var(--gold)">Perfect</em> Residence</div>
+    <div class="search-grid">
+      <div class="field-group">
+        <label for="search-location">Location</label>
+        <select id="search-location" name="location"></select>
+      </div>
+      <div class="field-group">
+        <label for="search-type">Property Type</label>
+        <select id="search-type" name="propertyType"></select>
+      </div>
+      <div class="field-group">
+        <label for="search-budget">Budget Range</label>
+        <select id="search-budget" name="budget"></select>
+      </div>
+      <button type="button" class="search-btn" id="search-btn">Search</button>
+    </div>
+  </div>
+  <div class="search-results" id="search-results">
+    <div class="search-results-header">
+      <h3 class="search-results-title">Search Results</h3>
+      <span class="search-results-count" id="search-results-count"></span>
+    </div>
+    <div class="search-results-grid" id="search-results-grid"></div>
+    <div class="search-results-empty" id="search-results-empty" style="display:none">
+      No properties match your criteria. Try adjusting your filters.
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="testimonials-header reveal">
+    <div class="section-label" style="justify-content:center">Client Voices</div>
+    <h2 class="section-title reveal-delay-1">Words from Our <em>Clients</em></h2>
+  </div>
+  <div style="overflow:hidden">
+    <div class="testimonials-track">
+      <!-- Set 1 -->
+      <div class="testi-card">
+        <p class="testi-text">Aura Estates uncovered a property we never would have found on our own — an 18th-century palazzo with views that defied imagination. The entire process was seamless and deeply personal.</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://randomuser.me/api/portraits/women/44.jpg" alt="">
+          <div>
+            <div class="testi-name">Isabella Marchetti</div>
+            <div class="testi-role">Florence, Italy</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <p class="testi-text">The discretion and sophistication with which they handled our acquisition was extraordinary. No detail was left to chance, from the offer structure to the final handover.</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://randomuser.me/api/portraits/men/32.jpg" alt="">
+          <div>
+            <div class="testi-name">Jonathan Ashworth</div>
+            <div class="testi-role">London, UK</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <p class="testi-text">In 15 years of acquiring properties across three continents, I have never experienced service at this level. Aura operates in a category entirely of its own.</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://randomuser.me/api/portraits/men/68.jpg" alt="">
+          <div>
+            <div class="testi-name">Rashid Al-Mansouri</div>
+            <div class="testi-role">Dubai, UAE</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <p class="testi-text">They listened. Truly listened. And then they found us a home that we didn't even know we were looking for. That is artistry in real estate.</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://randomuser.me/api/portraits/women/21.jpg" alt="">
+          <div>
+            <div class="testi-name">Chloé Beaumont</div>
+            <div class="testi-role">Paris, France</div>
+          </div>
+        </div>
+      </div>
+      <!-- Duplicate for infinite loop -->
+      <div class="testi-card">
+        <p class="testi-text">Aura Estates uncovered a property we never would have found on our own — an 18th-century palazzo with views that defied imagination. The entire process was seamless and deeply personal.</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://randomuser.me/api/portraits/women/44.jpg" alt="">
+          <div>
+            <div class="testi-name">Isabella Marchetti</div>
+            <div class="testi-role">Florence, Italy</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <p class="testi-text">The discretion and sophistication with which they handled our acquisition was extraordinary. No detail was left to chance, from the offer structure to the final handover.</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://randomuser.me/api/portraits/men/32.jpg" alt="">
+          <div>
+            <div class="testi-name">Jonathan Ashworth</div>
+            <div class="testi-role">London, UK</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <p class="testi-text">In 15 years of acquiring properties across three continents, I have never experienced service at this level. Aura operates in a category entirely of its own.</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://randomuser.me/api/portraits/men/68.jpg" alt="">
+          <div>
+            <div class="testi-name">Rashid Al-Mansouri</div>
+            <div class="testi-role">Dubai, UAE</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <p class="testi-text">They listened. Truly listened. And then they found us a home that we didn't even know we were looking for. That is artistry in real estate.</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://randomuser.me/api/portraits/women/21.jpg" alt="">
+          <div>
+            <div class="testi-name">Chloé Beaumont</div>
+            <div class="testi-role">Paris, France</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="services-header">
+    <div class="section-label reveal">What We Offer</div>
+    <h2 class="section-title reveal reveal-delay-1">Bespoke <em>Services</em></h2>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-icon">01</div>
+      <h3 class="service-title">Acquisition Advisory</h3>
+      <p class="service-desc">Strategic guidance through every stage of acquisition, from market analysis to negotiation and closing.</p>
+    </div>
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-icon">02</div>
+      <h3 class="service-title">Portfolio Management</h3>
+      <p class="service-desc">Holistic oversight of your property portfolio with performance tracking and value optimization.</p>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-icon">03</div>
+      <h3 class="service-title">Design Concierge</h3>
+      <p class="service-desc">Curated introductions to world-class architects, interior designers, and artisans for your vision.</p>
+    </div>
+    <div class="service-card reveal reveal-delay-3">
+      <div class="service-icon">04</div>
+      <h3 class="service-title">Relocation</h3>
+      <p class="service-desc">Seamless transition services including legal, schooling, and lifestyle integration in your new market.</p>
+    </div>
+  </div>
+</section>
+
+<!-- LOCATIONS -->
+<section class="locations" id="locations">
+  <div class="locations-header">
+    <div class="section-label reveal">Global Presence</div>
+    <h2 class="section-title reveal reveal-delay-1">Our Prime <em>Markets</em></h2>
+  </div>
+  <div class="locations-grid">
+    <div class="loc-card reveal">
+      <img class="loc-img" src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&q=80" alt="Paris">
+      <div class="loc-info">
+        <div class="loc-line"></div>
+        <div class="loc-name">Paris</div>
+        <div class="loc-count">124 Listings</div>
+      </div>
+    </div>
+    <div class="loc-card reveal reveal-delay-1">
+      <img class="loc-img" src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&q=80" alt="Dubai">
+      <div class="loc-info">
+        <div class="loc-line"></div>
+        <div class="loc-name">Dubai</div>
+        <div class="loc-count">218 Listings</div>
+      </div>
+    </div>
+    <div class="loc-card reveal reveal-delay-2">
+      <img class="loc-img" src="https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?w=600&q=80" alt="New York">
+      <div class="loc-info">
+        <div class="loc-line"></div>
+        <div class="loc-name">New York</div>
+        <div class="loc-count">96 Listings</div>
+      </div>
+    </div>
+    <div class="loc-card reveal reveal-delay-3">
+      <img class="loc-img" src="https://images.unsplash.com/photo-1533929736458-ca588d08c8be?w=600&q=80" alt="London">
+      <div class="loc-info">
+        <div class="loc-line"></div>
+        <div class="loc-name">London</div>
+        <div class="loc-count">87 Listings</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNAL -->
+<section class="journal" id="journal">
+  <div class="journal-header">
+    <div class="section-label reveal">Insights & Stories</div>
+    <h2 class="section-title reveal reveal-delay-1">The Aura <em>Journal</em></h2>
+  </div>
+  <div class="journal-grid" id="journal-grid"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="logo">AURA <span>Estates</span></span>
+      <p class="footer-desc">The world's most distinguished portfolio of luxury residences, curated with singular expertise and unwavering discretion.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Properties</h4>
+      <ul>
+        <li><a href="#properties">New Listings</a></li>
+        <li><a href="#properties">Featured Estates</a></li>
+        <li><a href="#search">Off-Market</a></li>
+        <li><a href="#services">Development</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#services">Acquisition Advisory</a></li>
+        <li><a href="#services">Portfolio Management</a></li>
+        <li><a href="#services">Design Concierge</a></li>
+        <li><a href="#services">Relocation</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="tel:+12125550198">+1 (212) 555-0198</a></li>
+        <li><a href="mailto:hello@auraestates.com">hello@auraestates.com</a></li>
+        <li><a href="#" id="footer-meeting-btn">Schedule a Meeting</a></li>
+        <li><a href="#journal">Press & Media</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Aura Estates. All rights reserved.</span>
+    <span>Privacy Policy · Terms · Cookie Settings</span>
+  </div>
+</footer>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-overlay" aria-hidden="true">
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+  // ── Data ──────────────────────────────────────────────────────────
+  const PROPERTIES = [
+    {
+      id: 'villa-lumiere',
+      name: 'Villa Lumière Bleue',
+      tag: 'Exclusive New',
+      market: 'Paris',
+      location: 'Côte d\'Azur, France',
+      type: 'Villa',
+      priceUSD: 20000000,
+      price: '€ 18,500,000',
+      image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80',
+      beds: 7, baths: 9, area: '1,200 m²',
+      featured: true, large: true,
+      description: 'An extraordinary waterfront villa on the Côte d\'Azur, blending Provençal charm with contemporary architectural brilliance. Floor-to-ceiling glass frames panoramic Mediterranean views across private terraces and an infinity pool.'
+    },
+    {
+      id: 'sky-residence',
+      name: 'The Sky Residence',
+      tag: 'Penthouse',
+      market: 'New York',
+      location: 'Manhattan, New York',
+      type: 'Penthouse',
+      priceUSD: 24000000,
+      price: '$ 24,000,000',
+      image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&q=80',
+      beds: 5, baths: 6, area: '740 m²',
+      featured: true,
+      description: 'A crown jewel penthouse perched above Central Park, featuring double-height living spaces, a private rooftop terrace, and interiors curated by a renowned Manhattan design atelier.'
+    },
+    {
+      id: 'desert-sanctuary',
+      name: 'Desert Sanctuary',
+      tag: 'Architectural',
+      market: 'Dubai',
+      location: 'Dubai Hills, UAE',
+      type: 'Mansion',
+      priceUSD: 12200000,
+      price: 'AED 45,000,000',
+      image: 'https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?w=800&q=80',
+      beds: 6, baths: 8, area: '920 m²',
+      featured: true,
+      description: 'A sculptural desert estate where minimalist geometry meets Arabian luxury. Expansive courtyards, a subterranean wine cellar, and smart-home integration throughout.'
+    },
+    {
+      id: 'palazzo-lago',
+      name: 'Palazzo del Lago',
+      tag: 'Waterfront',
+      market: 'Monaco',
+      location: 'Lake Como, Italy',
+      type: 'Estate',
+      priceUSD: 10600000,
+      price: '€ 9,800,000',
+      image: 'https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?w=800&q=80',
+      beds: 5, baths: 7, area: '680 m²',
+      featured: true,
+      description: 'A storied lakeside palazzo with private dock, terraced gardens, and frescoed ceilings restored by master artisans. An irreplaceable piece of Italian heritage.'
+    },
+    {
+      id: 'pacific-crest',
+      name: 'Pacific Crest Villa',
+      tag: 'Beachfront',
+      market: 'London',
+      location: 'Malibu, California',
+      type: 'Villa',
+      priceUSD: 31500000,
+      price: '$ 31,500,000',
+      image: 'https://images.unsplash.com/photo-1613977257363-707ba9348227?w=800&q=80',
+      beds: 6, baths: 8, area: '860 m²',
+      featured: true,
+      description: 'Direct beachfront living on Malibu\'s most coveted stretch. Walls of glass dissolve the boundary between ocean and interior, with a wellness pavilion and guest casita.'
+    },
+    {
+      id: 'monaco-penthouse',
+      name: 'Riviera Heights Penthouse',
+      tag: 'Penthouse',
+      market: 'Monaco',
+      location: 'Monte Carlo, Monaco',
+      type: 'Penthouse',
+      priceUSD: 8500000,
+      price: '€ 7,800,000',
+      image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80',
+      beds: 4, baths: 5, area: '420 m²',
+      featured: false,
+      description: 'An elegant penthouse overlooking Port Hercules, with yacht berth access and concierge services befitting Monaco\'s most exclusive address.'
+    },
+    {
+      id: 'london-mansion',
+      name: 'Belgravia Mansion',
+      tag: 'Heritage',
+      market: 'London',
+      location: 'Belgravia, London',
+      type: 'Mansion',
+      priceUSD: 42000000,
+      price: '£ 33,000,000',
+      image: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdbc?w=800&q=80',
+      beds: 8, baths: 10, area: '1,050 m²',
+      featured: false,
+      description: 'A Grade II listed Georgian mansion with private garden square access, restored stucco façade, and a contemporary glass extension by a Pritzker laureate.'
+    },
+    {
+      id: 'dubai-apartment',
+      name: 'Palm Jumeirah Residence',
+      tag: 'Apartment',
+      market: 'Dubai',
+      location: 'Palm Jumeirah, UAE',
+      type: 'Apartment',
+      priceUSD: 3200000,
+      price: 'AED 12,000,000',
+      image: 'https://images.unsplash.com/photo-1600607687644-c7171b42498f?w=800&q=80',
+      beds: 3, baths: 4, area: '310 m²',
+      featured: false,
+      description: 'A refined full-floor apartment on the Palm with private beach, infinity pool, and panoramic views of the Dubai skyline and Arabian Gulf.'
+    }
+  ];
+
+  const IMG_FALLBACK = 'assets/images/fallback-property.jpg';
+  const FILM_VIDEO_ID = 'wuXtuPWDDnA'; // Monaco ultra-luxury villa tour
+
+  function getFilmSlides() {
+    return [
+      { src: 'assets/images/journal-monaco.jpg', caption: 'Monaco', title: 'Marina Residences at Port Hercule' },
+      { src: 'assets/images/journal-architecture.jpg', caption: 'Architecture', title: 'Modern Luxury Interiors' },
+      { src: 'assets/images/journal-discretion.jpg', caption: 'Ultra-Prime', title: 'Exceptional Private Estates' },
+      ...PROPERTIES.filter(p => p.featured).slice(0, 3).map(p => ({
+        src: p.image, caption: p.market, title: p.name
+      }))
+    ];
+  }
+
+  let filmSlideTimer = null;
+  let filmFallbackTimer = null;
+  let filmErrorListener = null;
+
+  function buildYouTubeEmbedUrl(videoId) {
+    const params = new URLSearchParams({
+      autoplay: '1',
+      mute: '1',
+      rel: '0',
+      modestbranding: '1',
+      playsinline: '1',
+      enablejsapi: '1'
+    });
+    if (window.location.origin && window.location.origin !== 'null') {
+      params.set('origin', window.location.origin);
+    }
+    return `https://www.youtube.com/embed/${videoId}?${params}`;
+  }
+
+  function clearFilmPlayback() {
+    if (filmSlideTimer) { clearInterval(filmSlideTimer); filmSlideTimer = null; }
+    if (filmFallbackTimer) { clearTimeout(filmFallbackTimer); filmFallbackTimer = null; }
+    if (filmErrorListener) {
+      window.removeEventListener('message', filmErrorListener);
+      filmErrorListener = null;
+    }
+  }
+
+  function showFilmSlideshow(container) {
+    if (!container || container.classList.contains('slideshow-active')) return;
+    container.classList.add('slideshow-active');
+    const iframe = container.querySelector('iframe');
+    if (iframe) iframe.remove();
+
+    const slides = getFilmSlides();
+    let current = 0;
+
+    container.innerHTML = `
+      <div class="film-slideshow" id="film-slideshow">
+        ${slides.map((s, i) => `
+          <div class="film-slide${i === 0 ? ' active' : ''}" data-index="${i}">
+            <img src="${s.src}" alt="${s.title}" loading="eager"
+              onerror="this.onerror=null;this.src='${IMG_FALLBACK}'">
+            <div class="film-slide-caption">
+              <span>${s.caption}</span>
+              <p>${s.title}</p>
+            </div>
+          </div>
+        `).join('')}
+        <div class="film-slideshow-dots">
+          ${slides.map((_, i) => `<button type="button" aria-label="Slide ${i + 1}" data-dot="${i}"${i === 0 ? ' class="active"' : ''}></button>`).join('')}
+        </div>
+      </div>
+    `;
+
+    const slideEls = container.querySelectorAll('.film-slide');
+    const dots = container.querySelectorAll('.film-slideshow-dots button');
+
+    function goTo(index) {
+      current = (index + slides.length) % slides.length;
+      slideEls.forEach((el, i) => el.classList.toggle('active', i === current));
+      dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+    }
+
+    dots.forEach(dot => {
+      dot.addEventListener('click', () => goTo(Number(dot.dataset.dot)));
+    });
+
+    filmSlideTimer = setInterval(() => goTo(current + 1), 4500);
+  }
+
+  function initFilmPlayer() {
+    const wrap = modalContent.querySelector('.modal-video-wrap');
+    if (!wrap) return;
+
+    clearFilmPlayback();
+
+    filmErrorListener = (e) => {
+      if (e.origin !== 'https://www.youtube.com') return;
+      try {
+        const data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+        if (data?.event === 'onError') showFilmSlideshow(wrap);
+      } catch { /* non-JSON postMessage */ }
+    };
+    window.addEventListener('message', filmErrorListener);
+
+    // file:// lacks a valid HTTP Referer — YouTube returns Error 153
+    if (window.location.protocol === 'file:') {
+      filmFallbackTimer = setTimeout(() => showFilmSlideshow(wrap), 1500);
+      return;
+    }
+
+    filmFallbackTimer = setTimeout(() => {
+      if (!wrap.classList.contains('slideshow-active')) showFilmSlideshow(wrap);
+    }, 8000);
+  }
+
+  const JOURNAL_ARTICLES = [
+    {
+      id: 'art-of-discretion',
+      title: 'The Art of Discretion in Ultra-Prime Sales',
+      date: 'March 12, 2026',
+      image: 'assets/images/journal-discretion.jpg',
+      imageAlt: 'Aerial view of an ultra-prime luxury estate representing discreet high-value property sales',
+      excerpt: 'How the world\'s most significant property transactions unfold away from the public eye.',
+      body: 'In the realm of ultra-prime real estate, discretion is not merely a preference — it is the currency of trust. At Aura Estates, we have facilitated transactions exceeding half a billion dollars without a single public listing. Our approach combines rigorous confidentiality protocols with an unparalleled network of off-market opportunities.\n\nThe most discerning buyers understand that the finest properties rarely appear on conventional portals. They are shared quietly among advisors who have earned the right to represent them. This is where Aura\'s eighteen years of relationships become invaluable.\n\nFrom NDAs signed before the first viewing to bespoke closing structures that protect privacy, every touchpoint is designed to honour the sensitivity our clients require.'
+    },
+    {
+      id: 'monaco-market',
+      title: 'Monaco 2026: A Market at Its Zenith',
+      date: 'February 28, 2026',
+      image: 'assets/images/journal-monaco.jpg',
+      imageAlt: 'Port Hercule marina and luxury residences in Monaco overlooking the Mediterranean',
+      excerpt: 'Record demand and constrained supply define the principality\'s luxury landscape this year.',
+      body: 'Monaco continues to defy global market trends, with prime residential values reaching unprecedented levels in early 2026. Limited land availability and stringent development regulations ensure that supply remains permanently constrained — a fundamental driver of long-term value preservation.\n\nNew developments such as Mareterra have introduced a handful of exceptional residences, yet demand from international ultra-high-net-worth individuals continues to outpace availability. Our Monaco desk reports enquiry volumes up 34% year-on-year.\n\nFor buyers seeking entry into this market, timing and representation are everything. Aura\'s Monaco specialists provide access to both new development allocations and rare resale opportunities in established buildings along Avenue Princesse Grace.'
+    },
+    {
+      id: 'architecture-legacy',
+      title: 'Architecture as Legacy: Building for Generations',
+      date: 'January 15, 2026',
+      image: 'assets/images/journal-architecture.jpg',
+      imageAlt: 'Modern luxury interior showcasing exceptional architectural design and materials',
+      excerpt: 'Why architectural pedigree increasingly drives value in the luxury property market.',
+      body: 'The intersection of great architecture and great real estate has never been more pronounced. Properties designed by recognised masters — whether contemporary Pritzker laureates or restored heritage architects — command premiums of 25–40% over comparable residences without provenance.\n\nAt Aura Estates, we advise clients to consider architectural legacy as a core investment criterion. A home designed with intention and integrity transcends market cycles. It becomes a cultural artefact, a statement of values passed between generations.\n\nOur Design Concierge service connects clients with architects, landscape designers, and artisans who share this philosophy — ensuring that every acquisition has the potential to become a lasting legacy.'
+    }
+  ];
+
+  const SEARCH_DATA = {
+    locations: ['Dubai', 'London', 'New York', 'Paris', 'Monaco'],
+    propertyTypes: ['Villa', 'Penthouse', 'Apartment', 'Mansion', 'Estate'],
+    budgetRanges: ['$1M - $5M', '$5M - $10M', '$10M - $25M', '$25M - $50M', '$50M+']
+  };
+
+  const BUDGET_BOUNDS = {
+    '$1M - $5M': [1000000, 5000000],
+    '$5M - $10M': [5000000, 10000000],
+    '$10M - $25M': [10000000, 25000000],
+    '$25M - $50M': [25000000, 50000000],
+    '$50M+': [50000000, Infinity]
+  };
+
+  // ── Custom cursor ─────────────────────────────────────────────────
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  const isTouch = matchMedia('(pointer: coarse)').matches;
+  if (isTouch) {
+    cursor.style.display = 'none';
+    ring.style.display = 'none';
+    document.body.style.cursor = 'auto';
+  } else {
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animateCursor() {
+      cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+  }
+
+  // ── Scroll reveal ─────────────────────────────────────────────────
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => io.observe(el));
+
+  function observeNewReveals(container) {
+    container.querySelectorAll('.reveal:not(.visible)').forEach(el => io.observe(el));
+  }
+
+  // ── Smooth scroll ─────────────────────────────────────────────────
+  function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      const href = link.getAttribute('href');
+      if (!href || href === '#') {
+        if (link.hasAttribute('data-scroll-top')) {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+      const target = document.querySelector(href);
+      if (target) {
+        e.preventDefault();
+        scrollToSection(href.slice(1));
+        closeMobileMenu();
+      }
+    });
+  });
+
+  document.getElementById('explore-btn').addEventListener('click', () => scrollToSection('properties'));
+  document.getElementById('view-all-btn').addEventListener('click', () => scrollToSection('search'));
+
+  // ── Mobile menu ───────────────────────────────────────────────────
+  const navToggle = document.getElementById('nav-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+
+  function openMobileMenu() {
+    navToggle.classList.add('active');
+    navToggle.setAttribute('aria-expanded', 'true');
+    mobileMenu.classList.add('open');
+    mobileMenu.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeMobileMenu() {
+    navToggle.classList.remove('active');
+    navToggle.setAttribute('aria-expanded', 'false');
+    mobileMenu.classList.remove('open');
+    mobileMenu.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  navToggle.addEventListener('click', () => {
+    mobileMenu.classList.contains('open') ? closeMobileMenu() : openMobileMenu();
+  });
+
+  // ── Modals ────────────────────────────────────────────────────────
+  const modalOverlay = document.getElementById('modal-overlay');
+  const modalEl = document.getElementById('modal');
+  const modalContent = document.getElementById('modal-content');
+
+  function openModal(html, wide) {
+    modalContent.innerHTML = html;
+    modalEl.classList.toggle('modal-wide', !!wide);
+    modalOverlay.classList.add('open');
+    modalOverlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    clearFilmPlayback();
+    modalOverlay.classList.remove('open');
+    modalOverlay.setAttribute('aria-hidden', 'true');
+    modalEl.classList.remove('modal-wide');
+    const iframe = modalContent.querySelector('iframe');
+    if (iframe) iframe.src = '';
+    document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+  }
+
+  document.getElementById('modal-close').addEventListener('click', closeModal);
+  modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeMobileMenu(); } });
+
+  function openPropertyModal(prop) {
+    openModal(`
+      <img class="modal-img" src="${prop.image}" alt="${prop.name}">
+      <div class="modal-header">
+        <p class="modal-subtitle">${prop.tag} · ${prop.location}</p>
+        <h2 class="modal-title">${prop.name}</h2>
+      </div>
+      <div class="modal-body">
+        <p class="modal-text">${prop.description}</p>
+        <div class="modal-meta">
+          <span>${prop.beds} Bedrooms</span>
+          <span>${prop.baths} Bathrooms</span>
+          <span>${prop.area}</span>
+          <span>${prop.type}</span>
+          <span>${prop.market}</span>
+        </div>
+        <div class="modal-price">${prop.price}</div>
+      </div>
+    `);
+  }
+
+  function openVideoModal() {
+    clearFilmPlayback();
+    const embedUrl = buildYouTubeEmbedUrl(FILM_VIDEO_ID);
+    openModal(`
+      <div class="modal-header" style="padding-bottom:0">
+        <p class="modal-subtitle">Aura Estates Presents</p>
+        <h2 class="modal-title">The Art of Exceptional Living</h2>
+      </div>
+      <div class="modal-body" style="padding-top:20px">
+        <div class="modal-video-wrap" id="film-player-wrap">
+          <iframe
+            src="${embedUrl}"
+            title="Monaco Ultra Luxury Villa — Aura Estates Film"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin"
+          ></iframe>
+        </div>
+        <p class="modal-text" style="margin-top:20px">Experience the world of Aura Estates — from Monaco's finest marina residences to architectural masterpieces across the globe's most coveted addresses.</p>
+        <p class="film-fallback-note" id="film-fallback-note" style="display:none">Showcasing our finest residences</p>
+      </div>
+    `, true);
+    initFilmPlayer();
+    const note = document.getElementById('film-fallback-note');
+    const wrap = document.getElementById('film-player-wrap');
+    const observer = new MutationObserver(() => {
+      if (wrap?.classList.contains('slideshow-active') && note) note.style.display = 'block';
+    });
+    if (wrap) observer.observe(wrap, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  function openConsultationModal() {
+    openModal(`
+      <div class="modal-header">
+        <p class="modal-subtitle">Private Consultation</p>
+        <h2 class="modal-title">Book a Consultation</h2>
+      </div>
+      <div class="modal-body">
+        <form class="modal-form" id="consultation-form">
+          <div>
+            <label for="consult-name">Full Name</label>
+            <input type="text" id="consult-name" name="name" required placeholder="Your full name">
+          </div>
+          <div>
+            <label for="consult-email">Email</label>
+            <input type="email" id="consult-email" name="email" required placeholder="you@example.com">
+          </div>
+          <div>
+            <label for="consult-phone">Phone</label>
+            <input type="tel" id="consult-phone" name="phone" required placeholder="+1 (000) 000-0000">
+          </div>
+          <div>
+            <label for="consult-message">Message</label>
+            <textarea id="consult-message" name="message" required placeholder="Tell us about your property goals..."></textarea>
+          </div>
+          <button type="submit" class="modal-submit">Submit Request</button>
+        </form>
+      </div>
+    `);
+    document.getElementById('consultation-form').addEventListener('submit', e => {
+      e.preventDefault();
+      modalContent.innerHTML = `
+        <div class="modal-success">
+          <div class="modal-success-icon">✓</div>
+          <h3>Thank You</h3>
+          <p>Your consultation request has been received. A senior advisor will contact you within 24 hours.</p>
+        </div>
+      `;
+    });
+  }
+
+  function openArticleModal(article) {
+    openModal(`
+      <img class="modal-img" src="${article.image}" alt="${article.imageAlt || article.title}"
+        loading="eager" decoding="async"
+        onerror="this.onerror=null;this.src='${IMG_FALLBACK}'">
+      <div class="modal-header">
+        <p class="modal-subtitle">${article.date}</p>
+        <h2 class="modal-title">${article.title}</h2>
+      </div>
+      <div class="modal-body">
+        ${article.body.split('\n\n').map(p => `<p class="modal-text">${p}</p>`).join('')}
+      </div>
+    `);
+  }
+
+  document.getElementById('watch-film-btn').addEventListener('click', openVideoModal);
+  document.getElementById('book-consultation-btn').addEventListener('click', openConsultationModal);
+  document.getElementById('mobile-consultation-btn').addEventListener('click', () => { closeMobileMenu(); openConsultationModal(); });
+  document.getElementById('footer-meeting-btn').addEventListener('click', e => { e.preventDefault(); openConsultationModal(); });
+
+  // ── Property cards ────────────────────────────────────────────────
+  function createPropertyCard(prop, index, inGrid) {
+    const card = document.createElement('div');
+    const delay = index > 0 ? ` reveal-delay-${Math.min(index, 3)}` : '';
+    card.className = `prop-card reveal${delay}${prop.large ? '' : ''}`;
+    if (prop.large && inGrid) card.classList.add('prop-card-large');
+    card.innerHTML = `
+      <img class="prop-img" src="${prop.image}" alt="${prop.name}">
+      <div class="prop-overlay">
+        <span class="prop-tag">${prop.tag}</span>
+        <div class="prop-name">${prop.name}</div>
+        <div class="prop-location">${prop.location}</div>
+        <div class="prop-footer">
+          <div class="prop-price">${prop.price}</div>
+          <div class="prop-meta"><span>${prop.beds} bed</span><span>${prop.baths} bath</span><span>${prop.area}</span></div>
+        </div>
+        <button type="button" class="prop-details-btn" data-id="${prop.id}">View Details</button>
+      </div>
+    `;
+    card.querySelector('.prop-details-btn').addEventListener('click', e => {
+      e.stopPropagation();
+      openPropertyModal(prop);
+    });
+    return card;
+  }
+
+  function renderFeaturedProperties() {
+    const grid = document.getElementById('properties-grid');
+    grid.innerHTML = '';
+    PROPERTIES.filter(p => p.featured).forEach((prop, i) => {
+      const card = createPropertyCard(prop, i, true);
+      if (prop.large) {
+        card.style.gridColumn = '1 / 2';
+        card.style.gridRow = '1 / 3';
+      }
+      grid.appendChild(card);
+    });
+    observeNewReveals(grid);
+  }
+
+  // ── Search ────────────────────────────────────────────────────────
+  function populateSelect(selectEl, items, placeholder) {
+    if (!selectEl) return;
+    selectEl.innerHTML = '';
+    const defaultOpt = document.createElement('option');
+    defaultOpt.value = '';
+    defaultOpt.textContent = placeholder;
+    selectEl.appendChild(defaultOpt);
+    (items || []).forEach(item => {
+      const opt = document.createElement('option');
+      opt.value = item;
+      opt.textContent = item;
+      selectEl.appendChild(opt);
+    });
+  }
+
+  function matchesBudget(priceUSD, range) {
+    if (!range) return true;
+    const bounds = BUDGET_BOUNDS[range];
+    if (!bounds) return true;
+    return priceUSD >= bounds[0] && priceUSD < bounds[1];
+  }
+
+  function filterProperties(filters) {
+    return PROPERTIES.filter(p => {
+      if (filters.location && p.market !== filters.location) return false;
+      if (filters.propertyType && p.type !== filters.propertyType) return false;
+      if (!matchesBudget(p.priceUSD, filters.budget)) return false;
+      return true;
+    });
+  }
+
+  function renderSearchResults(results) {
+    const container = document.getElementById('search-results');
+    const grid = document.getElementById('search-results-grid');
+    const empty = document.getElementById('search-results-empty');
+    const count = document.getElementById('search-results-count');
+
+    container.classList.add('active');
+    grid.innerHTML = '';
+    count.textContent = `${results.length} propert${results.length === 1 ? 'y' : 'ies'} found`;
+
+    if (results.length === 0) {
+      empty.style.display = 'block';
+      grid.style.display = 'none';
+    } else {
+      empty.style.display = 'none';
+      grid.style.display = 'grid';
+      results.forEach((prop, i) => grid.appendChild(createPropertyCard(prop, i, false)));
+    }
+
+    scrollToSection('search');
+  }
+
+  const locationSelect = document.getElementById('search-location');
+  const typeSelect = document.getElementById('search-type');
+  const budgetSelect = document.getElementById('search-budget');
+
+  populateSelect(locationSelect, SEARCH_DATA.locations, 'Any Market');
+  populateSelect(typeSelect, SEARCH_DATA.propertyTypes, 'All Types');
+  populateSelect(budgetSelect, SEARCH_DATA.budgetRanges, 'Any Budget');
+
+  document.getElementById('search-btn').addEventListener('click', () => {
+    const filters = {
+      location: locationSelect.value,
+      propertyType: typeSelect.value,
+      budget: budgetSelect.value
+    };
+    renderSearchResults(filterProperties(filters));
+  });
+
+  // ── Journal ───────────────────────────────────────────────────────
+  function renderJournal() {
+    const grid = document.getElementById('journal-grid');
+    JOURNAL_ARTICLES.forEach((article, i) => {
+      const card = document.createElement('article');
+      card.className = `journal-card reveal${i > 0 ? ` reveal-delay-${i}` : ''}`;
+      card.innerHTML = `
+        <img class="journal-img" src="${article.image}" alt="${article.imageAlt || article.title}"
+          width="600" height="220" loading="lazy" decoding="async"
+          onerror="this.onerror=null;this.src='${IMG_FALLBACK}'">
+        <div class="journal-body">
+          <div class="journal-date">${article.date}</div>
+          <h3 class="journal-title">${article.title}</h3>
+          <p class="journal-excerpt">${article.excerpt}</p>
+          <button type="button" class="journal-read" data-id="${article.id}">Read More <span>→</span></button>
+        </div>
+      `;
+      const open = () => openArticleModal(article);
+      card.querySelector('.journal-read').addEventListener('click', open);
+      card.addEventListener('click', e => { if (!e.target.closest('.journal-read')) open(); });
+      grid.appendChild(card);
+    });
+    observeNewReveals(grid);
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────
+  renderFeaturedProperties();
+  renderJournal();
+</script>
+</body>
+</html>
